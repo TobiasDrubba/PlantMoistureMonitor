@@ -1,3 +1,5 @@
+import csv
+import os
 from typing import List
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,14 +39,34 @@ thresholds = {
     "too_dry": 2000
 }
 
+CSV_FILE = "data/sensor_data.csv"
+# Ensure CSV file has headers
+if not os.path.exists(CSV_FILE):
+    with open(CSV_FILE, mode='w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(["time", "sensor1", "sensor2", "sensor3"])
+
 @app.post("/data_batch")
 async def receive_sensor_data(batch: SensorBatch):
+    timestamp = datetime.now().isoformat()
+    latest_data["timestamp"] = timestamp
     latest_data["readings"] = [
         {"sensor_id": r.sensor_id, "moisture": r.moisture} for r in batch.readings
     ]
-    latest_data["timestamp"] = datetime.now().isoformat()
+
+    # Sort readings by sensor_id to match column order
+    sorted_readings = sorted(batch.readings, key=lambda r: r.sensor_id)
+    moisture_values = [r.moisture for r in sorted_readings]
+
+    # Save to CSV
+    with open(CSV_FILE, mode='a', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow([timestamp] + moisture_values)
+
+    # Debug print
     for r in batch.readings:
         print(f"Sensor {r.sensor_id} Moisture: {r.moisture}")
+
     return {"status": "received", "count": len(batch.readings)}
 
 @app.get("/latest")

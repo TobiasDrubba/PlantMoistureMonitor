@@ -16,6 +16,17 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
     statusText = "Plant is happy!";
   }
 
+  const formatTimestamp = (ts) => {
+    const date = new Date(ts);
+    const pad = (n) => n.toString().padStart(2, "0");
+    const yy = date.getFullYear().toString().slice(2);
+    const mm = pad(date.getMonth() + 1);
+    const dd = pad(date.getDate());
+    const hh = pad(date.getHours() + 2);
+    const min = pad(date.getMinutes());
+    return `${yy}${mm}${dd}-${hh}${min}`;
+  };
+
   return (
     <div className="box">
       <h2>Sensor {sensorId}</h2>
@@ -25,7 +36,7 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
         Moisture: <strong>{moisture}</strong>
       </p>
       <p>
-        Last Updated: <strong>{timestamp || "-"}</strong>
+        Last Updated: <strong>{timestamp ? formatTimestamp(timestamp) : "-"}</strong>
       </p>
     </div>
   );
