@@ -1,0 +1,45 @@
+meta {
+  name: Plant Monitor API
+  client: bruno
+}
+
+// Get latest sensor readings
+get {
+  name: Get Latest Readings
+  url: {{baseUrl}}/latest
+  meta {
+    auth: none
+  }
+}
+
+// Get current thresholds
+get {
+  name: Get Thresholds
+  url: {{baseUrl}}/thresholds
+  meta {
+    auth: none
+  }
+}
+
+// Update thresholds
+post {
+  name: Update Thresholds
+  url: {{baseUrl}}/thresholds
+  meta {
+    auth: none
+  }
+  body: json {
+    {
+      "too_wet": 300,
+      "too_dry": 1700
+    }
+  }
+  headers: {
+    Content-Type: application/json
+  }
+}
+
+// Environment variables
+vars {
+  baseUrl: http://localhost:8000
+}

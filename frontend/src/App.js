@@ -9,11 +9,12 @@ function App() {
   const [tooDry, setTooDry] = useState(1700);
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
-
+  const backend = process.env.REACT_APP_BACKEND_URL;
+  
   // Fetch sensor data
   useEffect(() => {
       const fetchLatest = () => {
-          fetch("http://192.168.2.104:8000/latest")
+          fetch(`${backend}/latest`)
               .then((res) => res.json())
               .then((data) => {
                 setReadings(data.readings || []);
@@ -24,20 +25,20 @@ function App() {
       fetchLatest();
       const interval = setInterval(fetchLatest, 3100);
       return () => clearInterval(interval);
-  }, []);
+  }, [backend]);
 
   // Fetch thresholds on load
   useEffect(() => {
-    fetch("http://192.168.2.104:8000/thresholds")
+    fetch(`${backend}/thresholds`)
       .then((res) => res.json())
       .then((data) => {
         setTooWet(data.too_wet);
         setTooDry(data.too_dry);
       });
-  }, []);
+  }, [backend]);
 
   const saveThresholds = () => {
-    fetch("http://192.168.2.104:8000/thresholds", {
+    fetch(`${backend}/thresholds`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ too_wet: tooWet, too_dry: tooDry }),
