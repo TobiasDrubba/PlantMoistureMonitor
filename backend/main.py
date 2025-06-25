@@ -1,17 +1,38 @@
 import csv
 import os
 from typing import List
-from fastapi import FastAPI
+from fastapi import FastAPI, Security, HTTPException, Depends
+from fastapi.security.api_key import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import datetime
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+# Get API key from environment variable
+API_KEY = os.getenv("API_KEY")
+if not API_KEY:
+    raise Exception("API_KEY environment variable is not set")
 
 app = FastAPI()
+
+# The schema for extracting API key from headers
+api_key_scheme = APIKeyHeader(name="X-API-Key")
+
+async def validate_api_key(api_key: str = Security(api_key_scheme)):
+    if api_key != API_KEY:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API Key"
+        )
+    return api_key
 
 # Allow frontend access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # You can restrict this to your frontend's origin
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,7 +68,10 @@ if not os.path.exists(CSV_FILE):
         writer.writerow(["time", "sensor1", "sensor2", "sensor3"])
 
 @app.post("/data_batch")
-async def receive_sensor_data(batch: SensorBatch):
+async def receive_sensor_data(
+    batch: SensorBatch,
+    api_key: str = Depends(validate_api_key)
+):
     timestamp = datetime.now().isoformat()
     latest_data["timestamp"] = timestamp
     latest_data["readings"] = [
