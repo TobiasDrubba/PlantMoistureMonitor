@@ -4,8 +4,34 @@ meta {
   seq: 1
 }
 
-get {
-  url: 
-  body: none
-  auth: inherit
+post {
+  url: {{api-url}}/data_batch
+  body: json
+  auth: apikey
+}
+
+auth:apikey {
+  key: X-API-KEY
+  value: ***REMOVED***
+  placement: header
+}
+
+body:json {
+  {
+    "readings": [
+      {
+        "sensor_id": 1,
+        "moisture": 1374
+      },
+      {
+        "sensor_id": 2,
+        "moisture": 1304
+      },
+      {
+        "sensor_id": 3,
+        "moisture": 1455
+      }
+    ]
+  }
+  
 }
