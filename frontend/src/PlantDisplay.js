@@ -24,7 +24,7 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
     const dd = pad(date.getDate());
     const hh = pad(date.getHours() + 2);
     const min = pad(date.getMinutes());
-    return `${yy}${mm}${dd}-${hh}${min}`;
+    return `${hh}:${min} Uhr ${dd}.${mm}.${yy}`;
   };
 
   return (
@@ -36,7 +36,7 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
         Moisture: <strong>{moisture}</strong>
       </p>
       <p>
-        Last Updated: <strong>{timestamp ? formatTimestamp(timestamp) : "-"}</strong>
+        {timestamp ? formatTimestamp(timestamp) : "-"}
       </p>
     </div>
   );
