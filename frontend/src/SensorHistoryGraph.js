@@ -3,15 +3,26 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 
-// Helper to round ISO string to minute precision
-function toMinutePrecision(iso) {
+// Helper to round ISO string to minute precision and return local time string
+function toMinutePrecisionLocal(iso) {
   if (!iso) return "";
   const d = new Date(iso);
   d.setSeconds(0, 0);
-  return d.toISOString().slice(0, 16); // 'YYYY-MM-DDTHH:mm'
+  // Return a string that represents local time for charting (e.g. 'YYYY-MM-DD HH:mm')
+  return (
+    d.getFullYear() +
+    "-" +
+    String(d.getMonth() + 1).padStart(2, "0") +
+    "-" +
+    String(d.getDate()).padStart(2, "0") +
+    " " +
+    String(d.getHours()).padStart(2, "0") +
+    ":" +
+    String(d.getMinutes()).padStart(2, "0")
+  );
 }
 
-// Helper to format date as DD.MM.YY
+// Helper to format date as DD.MM.YY (local time)
 function formatDateDDMMYY(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -21,7 +32,7 @@ function formatDateDDMMYY(iso) {
   return `${day}.${month}.${year}`;
 }
 
-// Helper to format date as DD.MM.YY HH:mm
+// Helper to format date as DD.MM.YY HH:mm (local time)
 function formatDateTimeDDMMYYHM(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -33,7 +44,7 @@ function formatDateTimeDDMMYYHM(iso) {
   return `${day}.${month}.${year} ${hour}:${min}`;
 }
 
-// Helper to format date as HH:mm
+// Helper to format date as HH:mm (local time)
 function formatTimeHM(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -83,12 +94,15 @@ function SensorHistoryGraph({
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
         data={safeAllData.map(row => {
-          const t = toMinutePrecision(row.time);
+          // Use local time string for chart X axis
+          const t = toMinutePrecisionLocal(row.time);
           return {
             time: t,
             sensor1: Number(row.sensor1),
             sensor2: Number(row.sensor2),
-            sensor3: Number(row.sensor3)
+            sensor3: Number(row.sensor3),
+            // Keep original UTC time for tooltip formatting
+            _utc: row.time
           };
         })}
         margin={{ top: 24, right: 30, left: 0, bottom: 10 }} // reduce top margin, handled by custom legend
@@ -118,13 +132,49 @@ function SensorHistoryGraph({
           tickFormatter={
             (timeframe === "day") ||
             (timeframe === "custom" && isCustomRangeShort())
-              ? (iso) => `${formatDateDDMMYY(iso)}\n${formatTimeHM(iso)}`
-              : formatDateDDMMYY
+              ? (localTimeStr, idx, allTicks) => {
+                  // Parse local time string back to Date for formatting
+                  const [datePart, timePart] = localTimeStr.split(" ");
+                  const [year, month, day] = datePart.split("-");
+                  const [hour, min] = timePart.split(":");
+                  const d = new Date(
+                    Number(year),
+                    Number(month) - 1,
+                    Number(day),
+                    Number(hour),
+                    Number(min)
+                  );
+                  return `${formatDateDDMMYY(d)}\n${formatTimeHM(d)}`;
+                }
+              : (localTimeStr) => {
+                  const [datePart, timePart] = localTimeStr.split(" ");
+                  const [year, month, day] = datePart.split("-");
+                  const [hour, min] = timePart.split(":");
+                  const d = new Date(
+                    Number(year),
+                    Number(month) - 1,
+                    Number(day),
+                    Number(hour),
+                    Number(min)
+                  );
+                  return formatDateDDMMYY(d);
+                }
           }
           tick={({ x, y, payload }) => {
             const showTime =
               (timeframe === "day") ||
               (timeframe === "custom" && isCustomRangeShort());
+            const localTimeStr = payload.value;
+            const [datePart, timePart] = localTimeStr.split(" ");
+            const [year, month, day] = datePart.split("-");
+            const [hour, min] = timePart.split(":");
+            const d = new Date(
+              Number(year),
+              Number(month) - 1,
+              Number(day),
+              Number(hour),
+              Number(min)
+            );
             if (!showTime) {
               return (
                 <text
@@ -134,7 +184,7 @@ function SensorHistoryGraph({
                   fill="#666"
                   fontSize={14}
                 >
-                  {formatDateDDMMYY(payload.value)}
+                  {formatDateDDMMYY(d)}
                 </text>
               );
             }
@@ -147,7 +197,7 @@ function SensorHistoryGraph({
                   fill="#666"
                   fontSize={14}
                 >
-                  {formatDateDDMMYY(payload.value)}
+                  {formatDateDDMMYY(d)}
                 </text>
                 <text
                   x={x}
@@ -156,7 +206,7 @@ function SensorHistoryGraph({
                   fill="#888"
                   fontSize={14}
                 >
-                  {formatTimeHM(payload.value)}
+                  {formatTimeHM(d)}
                 </text>
               </g>
             );
@@ -166,7 +216,13 @@ function SensorHistoryGraph({
           domain={[yMin, yMax]}
         />
         <Tooltip
-          labelFormatter={formatDateTimeDDMMYYHM}
+          labelFormatter={(_, payload) => {
+            // Use original UTC time for tooltip, but display in local time
+            if (payload && payload.length && payload[0].payload && payload[0].payload._utc) {
+              return formatDateTimeDDMMYYHM(payload[0].payload._utc);
+            }
+            return "";
+          }}
         />
         <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="1" dot={false} />
         <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="2" dot={false} />

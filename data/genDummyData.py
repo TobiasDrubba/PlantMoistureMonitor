@@ -1,11 +1,11 @@
 import csv
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # Generate dummy sensor data
 def generate_sensor_data():
     data = []
-    current_time = datetime(2025, 4, 5, 9, 31, 11, 839989)
+    current_time = datetime(2025, 4, 5, 9, 31, tzinfo=timezone.utc)  # minute precision
     sensor1, sensor2, sensor3 = 1000, 1000, 1000
     rising = True
     fall_time = current_time + timedelta(hours=48)
@@ -25,8 +25,9 @@ def generate_sensor_data():
             rising = True
             fall_time = current_time + timedelta(hours=48)
 
+        # Store timestamp with minute precision only
         data.append([
-            current_time.isoformat(),
+            current_time.isoformat(timespec="minutes"),
             sensor1,
             sensor2,
             sensor3

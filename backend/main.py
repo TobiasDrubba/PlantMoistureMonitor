@@ -5,7 +5,7 @@ from fastapi import FastAPI, Security, HTTPException, Depends, Query
 from fastapi.security.api_key import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from datetime import datetime
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -76,7 +76,12 @@ def load_all_data_from_csv(filepath, from_time=None, to_time=None):
         for row in reader:
             if from_time or to_time:
                 try:
+                    # Parse as UTC, now only minute precision
                     row_time = datetime.fromisoformat(row["time"])
+                    if row_time.tzinfo is None:
+                        row_time = row_time.replace(tzinfo=timezone.utc)
+                    else:
+                        row_time = row_time.astimezone(timezone.utc)
                 except Exception:
                     print(f"Skipping invalid row: {row}")
                     continue
@@ -101,7 +106,9 @@ async def receive_sensor_data(
     batch: SensorBatch,
     api_key: str = Depends(validate_api_key)
 ):
-    timestamp = datetime.now().isoformat()
+    # Always use UTC time for storage, truncate to minute precision
+    now = datetime.now(timezone.utc)
+    timestamp = now.replace(second=0, microsecond=0).isoformat(timespec="minutes")
     latest_data["timestamp"] = timestamp
     latest_data["readings"] = [
         {"sensor_id": r.sensor_id, "moisture": r.moisture} for r in batch.readings
@@ -135,12 +142,21 @@ def get_all_data(
     to_time = None
     if from_:
         try:
+            # Parse as UTC
             from_time = datetime.fromisoformat(from_)
+            if from_time.tzinfo is None:
+                from_time = from_time.replace(tzinfo=timezone.utc)
+            else:
+                from_time = from_time.astimezone(timezone.utc)
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid 'from' datetime format")
     if to:
         try:
             to_time = datetime.fromisoformat(to)
+            if to_time.tzinfo is None:
+                to_time = to_time.replace(tzinfo=timezone.utc)
+            else:
+                to_time = to_time.astimezone(timezone.utc)
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid 'to' datetime format")
     all_data = load_all_data_from_csv(CSV_FILE, from_time, to_time)

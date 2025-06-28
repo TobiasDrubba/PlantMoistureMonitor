@@ -18,9 +18,11 @@ function App() {
 
   const backend = process.env.REACT_APP_BACKEND_URL;
 
-  // Helper to get ISO string for midnight of a date
+  // Helper to get ISO string for midnight of a date in UTC
   function getISODateString(date) {
-    return date.toISOString().slice(0, 19);
+    // Always use UTC for backend queries
+    const d = new Date(date);
+    return d.toISOString().slice(0, 19);
   }
 
   // Fetch sensor data only once on mount
@@ -272,12 +274,13 @@ function App() {
               Last sensor update:&nbsp;
               {timestamp
                 ? (() => {
+                    // Parse as UTC, display in local time
                     const date = new Date(timestamp);
                     const pad = (n) => n.toString().padStart(2, "0");
                     const yy = date.getFullYear().toString().slice(2);
                     const mm = pad(date.getMonth() + 1);
                     const dd = pad(date.getDate());
-                    const hh = pad(date.getHours() + 2);
+                    const hh = pad(date.getHours());
                     const min = pad(date.getMinutes());
                     return (
                       <>
