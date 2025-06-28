@@ -113,20 +113,7 @@ function App() {
       </button>
 
       <h1>🌿 Plant Monitor</h1>
-
-      {/* View mode iOS-style toggle */}
-      <div className="viewModeToggle">
-        <span className="viewModeLabel">Table View</span>
-        <label className="ios-switch">
-          <input
-            type="checkbox"
-            checked={viewMode === "table"}
-            onChange={e => setViewMode(e.target.checked ? "table" : "box")}
-            aria-label="Toggle table/box view"
-          />
-          <span className="ios-slider"></span>
-        </label>
-      </div>
+      <h2>Status</h2>
 
       {loading ? (
         <p>Loading...</p>
@@ -179,10 +166,23 @@ function App() {
           </div>
         )
       )}
+      {/* View mode iOS-style toggle */}
+      <div className="viewModeToggle">
+        <span className="viewModeLabel">Table View</span>
+        <label className="ios-switch">
+          <input
+            type="checkbox"
+            checked={viewMode === "table"}
+            onChange={e => setViewMode(e.target.checked ? "table" : "box")}
+            aria-label="Toggle table/box view"
+          />
+          <span className="ios-slider"></span>
+        </label>
+      </div>
 
       {/* Interactive graph for sensor values over time */}
       <div style={{ width: "100%", height: 350, marginTop: 40 }}>
-        <h2>Sensor History</h2>
+        <h2>History</h2>
         <div style={{ marginBottom: 10 }}>
           <label>
             Show:&nbsp;
