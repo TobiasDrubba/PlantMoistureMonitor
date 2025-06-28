@@ -184,10 +184,11 @@ function App() {
         <h2>History</h2>
         <div style={{ marginBottom: 10 }}>
           <label>
-            Show:&nbsp;
+            &nbsp;
             <select
               value={timeframe}
               onChange={e => setTimeframe(e.target.value)}
+              className="timeframeDropdown"
               style={{ fontSize: "1em" }}
             >
               <option value="day">Last Day</option>

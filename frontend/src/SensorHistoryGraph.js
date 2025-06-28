@@ -56,6 +56,9 @@ function SensorHistoryGraph({
   customFrom,
   customTo
 }) {
+  // Defensive: ensure allData is always an array
+  const safeAllData = Array.isArray(allData) ? allData : [];
+
   // Helper to check if custom range is <= 24h
   function isCustomRangeShort() {
     if (timeframe !== "custom" || !customFrom || !customTo) return false;
@@ -65,7 +68,7 @@ function SensorHistoryGraph({
   }
 
   // Compute min/max for all sensors
-  const values = allData.flatMap(row => [
+  const values = safeAllData.flatMap(row => [
     Number(row.sensor1),
     Number(row.sensor2),
     Number(row.sensor3)
@@ -75,10 +78,19 @@ function SensorHistoryGraph({
   const yMin = Math.floor(dataMin / 100) * 100;
   const yMax = Math.ceil(dataMax / 100) * 100;
 
+  // Prevent rendering chart if no data
+  if (!safeAllData.length) {
+    return (
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span>No data available</span>
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
-        data={allData.map(row => {
+        data={safeAllData.map(row => {
           const t = toMinutePrecision(row.time);
           return {
             time: t,

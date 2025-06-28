@@ -299,3 +299,28 @@
   overflow: hidden;
   box-sizing: border-box;
 }
+
+/* Styled timeframe dropdown */
+.timeframeDropdown {
+  padding: 7px 28px 7px 12px;
+  font-size: 1em;
+  border: 1.5px solid #4caf50;
+  border-radius: 8px;
+  background: #f4fff4 url("data:image/svg+xml;utf8,<svg fill='gray' height='18' viewBox='0 0 24 24' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>") no-repeat right 10px center/18px 18px;
+  color: #2e7d32;
+  appearance: none;
+  outline: none;
+  transition: border 0.2s;
+  min-width: 130px;
+  margin-right: 8px;
+}
+
+.timeframeDropdown:focus {
+  border-color: #388e3c;
+  background-color: #e7f5e6;
+}
+
+.timeframeDropdown option {
+  color: #222;
+  background: #fff;
+}
