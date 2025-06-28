@@ -108,7 +108,7 @@ function App() {
         onClick={() => setShowSettings(true)}
         aria-label="Open settings"
       >
-        ⚙️ Settings
+        ⚙️
       </button>
 
       <h1>🌿 Plant Monitor</h1>
@@ -124,7 +124,6 @@ function App() {
               moisture={reading.moisture}
               tooWet={tooWet}
               tooDry={tooDry}
-              timestamp={timestamp}
             />
           ))}
         </div>
@@ -222,6 +221,26 @@ function App() {
               >
                 Cancel
               </button>
+            </div>
+            {/* Timestamp display moved here */}
+            <div style={{ marginTop: 16, fontSize: "0.95em", color: "#666" }}>
+              Last update:&nbsp;
+              {timestamp
+                ? (() => {
+                    const date = new Date(timestamp);
+                    const pad = (n) => n.toString().padStart(2, "0");
+                    const yy = date.getFullYear().toString().slice(2);
+                    const mm = pad(date.getMonth() + 1);
+                    const dd = pad(date.getDate());
+                    const hh = pad(date.getHours() + 2);
+                    const min = pad(date.getMinutes());
+                    return (
+                      <>
+                        <span>{dd}.{mm}.{yy} {hh}:{min} Uhr</span>
+                      </>
+                    );
+                  })()
+                : "-"}
             </div>
           </div>
         </div>
