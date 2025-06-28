@@ -27,6 +27,36 @@ function App() {
     return date.toISOString().slice(0, 19);
   }
 
+  // Helper to round ISO string to minute precision
+  function toMinutePrecision(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    d.setSeconds(0, 0);
+    return d.toISOString().slice(0, 16); // 'YYYY-MM-DDTHH:mm'
+  }
+
+  // Helper to format date as DD.MM.YY
+  function formatDateDDMMYY(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = String(d.getFullYear()).slice(-2);
+    return `${day}.${month}.${year}`;
+  }
+
+  // Helper to format date as DD.MM.YY HH:mm
+  function formatDateTimeDDMMYYHM(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = String(d.getFullYear()).slice(-2);
+    const hour = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${day}.${month}.${year} ${hour}:${min}`;
+  }
+
   // Fetch sensor data only once on mount
   useEffect(() => {
       fetch(`${backend}/latest`)
@@ -65,8 +95,16 @@ function App() {
       from = new Date(now);
       from.setDate(now.getDate() - 1);
       url += `?from=${encodeURIComponent(getISODateString(from))}`;
-    } else if (timeframe === "custom" && customFrom && customTo) {
-      url += `?from=${encodeURIComponent(customFrom)}&to=${encodeURIComponent(customTo)}`;
+    } else if (timeframe === "custom") {
+      if (customFrom && customTo) {
+        // Convert date input to ISO string for full day range
+        const fromIso = `${customFrom}T00:00:00`;
+        const toIso = `${customTo}T23:59:59`;
+        url += `?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
+      } else {
+        setAllData([]); // Clear data if custom range is incomplete
+        return;
+      }
     }
     fetch(url)
       .then((res) => res.json())
@@ -89,6 +127,14 @@ function App() {
       })
       .catch(() => alert("Error saving thresholds"));
   };
+
+  // Helper to check if custom range is <= 24h
+  function isCustomRangeShort() {
+    if (timeframe !== "custom" || !customFrom || !customTo) return false;
+    const from = new Date(`${customFrom}T00:00:00`);
+    const to = new Date(`${customTo}T23:59:59`);
+    return (to - from) <= 24 * 60 * 60 * 1000;
+  }
 
   return (
     <div className="container">
@@ -141,14 +187,14 @@ function App() {
             <span style={{ marginLeft: 10 }}>
               From:{" "}
               <input
-                type="datetime-local"
+                type="date"
                 value={customFrom}
                 onChange={e => setCustomFrom(e.target.value)}
                 style={{ fontSize: "1em" }}
               />
               &nbsp;To:{" "}
               <input
-                type="datetime-local"
+                type="date"
                 value={customTo}
                 onChange={e => setCustomTo(e.target.value)}
                 style={{ fontSize: "1em" }}
@@ -158,22 +204,36 @@ function App() {
         </div>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
-            data={allData.map(row => ({
-              time: row.time,
-              sensor1: Number(row.sensor1),
-              sensor2: Number(row.sensor2),
-              sensor3: Number(row.sensor3)
-            }))}
+            data={allData.map(row => {
+              const t = toMinutePrecision(row.time);
+              return {
+                time: t,
+                sensor1: Number(row.sensor1),
+                sensor2: Number(row.sensor2),
+                sensor3: Number(row.sensor3)
+              };
+            })}
             margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="time" minTickGap={40} />
+            <XAxis
+              dataKey="time"
+              minTickGap={40}
+              tickFormatter={
+                (timeframe === "day") ||
+                (timeframe === "custom" && isCustomRangeShort())
+                  ? formatDateTimeDDMMYYHM
+                  : formatDateDDMMYY
+              }
+            />
             <YAxis />
-            <Tooltip />
+            <Tooltip
+              labelFormatter={formatDateTimeDDMMYYHM}
+            />
             <Legend />
-            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
-            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
-            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
+            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={true} />
+            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={true} />
+            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={true} />
           </LineChart>
         </ResponsiveContainer>
       </div>
