@@ -113,7 +113,6 @@ function App() {
       </button>
 
       <h1>🌿 Plant Monitor</h1>
-      <h2>Status</h2>
 
       {loading ? (
         <p>Loading...</p>

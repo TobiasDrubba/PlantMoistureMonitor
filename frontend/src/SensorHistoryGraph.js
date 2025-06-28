@@ -42,6 +42,14 @@ function formatTimeHM(iso) {
   return `${hour}:${min}`;
 }
 
+function CustomLegend(props) {
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <Legend {...props} />
+    </div>
+  );
+}
+
 function SensorHistoryGraph({
   allData,
   timeframe,
@@ -79,8 +87,26 @@ function SensorHistoryGraph({
             sensor3: Number(row.sensor3)
           };
         })}
-        margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+        margin={{ top: 24, right: 30, left: 0, bottom: 10 }} // reduce top margin, handled by custom legend
       >
+        <Legend
+          verticalAlign="top"
+          align="center"
+          content={props => (
+            <div style={{ marginBottom: 32 }}>
+              <ul style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, listStyle: 'none' }}>
+                {props.payload.map((entry, index) => (
+                  <li key={`item-${index}`} style={{ margin: '0 16px', color: entry.color }}>
+                    <svg width="14" height="14" style={{ marginRight: 4, verticalAlign: 'middle' }}>
+                      <rect width="14" height="14" fill={entry.color} />
+                    </svg>
+                    <span style={{ verticalAlign: 'middle' }}>{entry.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        />
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis
           dataKey="time"
@@ -138,10 +164,9 @@ function SensorHistoryGraph({
         <Tooltip
           labelFormatter={formatDateTimeDDMMYYHM}
         />
-        <Legend />
-        <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
-        <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
-        <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
+        <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="1" dot={false} />
+        <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="2" dot={false} />
+        <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="3" dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
