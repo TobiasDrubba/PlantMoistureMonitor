@@ -42,14 +42,6 @@ function formatTimeHM(iso) {
   return `${hour}:${min}`;
 }
 
-function CustomLegend(props) {
-  return (
-    <div style={{ marginBottom: 24 }}>
-      <Legend {...props} />
-    </div>
-  );
-}
-
 function SensorHistoryGraph({
   allData,
   timeframe,

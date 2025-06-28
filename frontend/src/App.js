@@ -47,7 +47,7 @@ function App() {
   // Fetch all data for the graph with timeframe
   useEffect(() => {
     let url = `${backend}/data`;
-    let from, to;
+    let from;
     const now = new Date();
     if (timeframe === "month") {
       from = new Date(now);
@@ -93,14 +93,6 @@ function App() {
       })
       .catch(() => alert("Error saving thresholds"));
   };
-
-  // Helper to check if custom range is <= 24h
-  function isCustomRangeShort() {
-    if (timeframe !== "custom" || !customFrom || !customTo) return false;
-    const from = new Date(`${customFrom}T00:00:00`);
-    const to = new Date(`${customTo}T23:59:59`);
-    return (to - from) <= 24 * 60 * 60 * 1000;
-  }
 
   return (
     <div className="container">
