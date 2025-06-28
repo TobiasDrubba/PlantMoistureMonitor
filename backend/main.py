@@ -1,7 +1,7 @@
 import csv
 import os
 from typing import List
-from fastapi import FastAPI, Security, HTTPException, Depends
+from fastapi import FastAPI, Security, HTTPException, Depends, Query
 from fastapi.security.api_key import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -67,13 +67,23 @@ if not os.path.exists(CSV_FILE):
         writer = csv.writer(f)
         writer.writerow(["time", "sensor1", "sensor2", "sensor3"])
 
-def load_all_data_from_csv(filepath):
+def load_all_data_from_csv(filepath, from_time=None, to_time=None):
     data = []
     if not os.path.exists(filepath):
         return data
     with open(filepath, newline='') as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
+            if from_time or to_time:
+                try:
+                    row_time = datetime.fromisoformat(row["time"])
+                except Exception:
+                    print(f"Skipping invalid row: {row}")
+                    continue
+                if from_time and row_time < from_time:
+                    continue
+                if to_time and row_time > to_time:
+                    continue
             data.append(row)
     return data
 
@@ -117,8 +127,23 @@ def get_latest():
     return latest_data
 
 @app.get("/data")
-def get_all_data():
-    all_data = load_all_data_from_csv(CSV_FILE)
+def get_all_data(
+    from_: str = Query(None, alias="from"),
+    to: str = Query(None, alias="to")
+):
+    from_time = None
+    to_time = None
+    if from_:
+        try:
+            from_time = datetime.fromisoformat(from_)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid 'from' datetime format")
+    if to:
+        try:
+            to_time = datetime.fromisoformat(to)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid 'to' datetime format")
+    all_data = load_all_data_from_csv(CSV_FILE, from_time, to_time)
     return all_data
 
 @app.get("/thresholds")

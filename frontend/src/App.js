@@ -16,23 +16,26 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [allData, setAllData] = useState([]);
+  const [timeframe, setTimeframe] = useState("day");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
 
   const backend = process.env.REACT_APP_BACKEND_URL;
-  
-  // Fetch sensor data
+
+  // Helper to get ISO string for midnight of a date
+  function getISODateString(date) {
+    return date.toISOString().slice(0, 19);
+  }
+
+  // Fetch sensor data only once on mount
   useEffect(() => {
-      const fetchLatest = () => {
-          fetch(`${backend}/latest`)
-              .then((res) => res.json())
-              .then((data) => {
-                setReadings(data.readings || []);
-                setTimestamp(data.timestamp || "");
-                setLoading(false);
-              });
-      }
-      fetchLatest();
-      const interval = setInterval(fetchLatest, 3100);
-      return () => clearInterval(interval);
+      fetch(`${backend}/latest`)
+        .then((res) => res.json())
+        .then((data) => {
+          setReadings(data.readings || []);
+          setTimestamp(data.timestamp || "");
+          setLoading(false);
+        });
   }, [backend]);
 
   // Fetch thresholds on load
@@ -45,12 +48,30 @@ function App() {
       });
   }, [backend]);
 
-  // Fetch all data for the graph
+  // Fetch all data for the graph with timeframe
   useEffect(() => {
-    fetch(`${backend}/data`)
+    let url = `${backend}/data`;
+    let from, to;
+    const now = new Date();
+    if (timeframe === "month") {
+      from = new Date(now);
+      from.setMonth(now.getMonth() - 1);
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
+    } else if (timeframe === "week") {
+      from = new Date(now);
+      from.setDate(now.getDate() - 7);
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
+    } else if (timeframe === "day") {
+      from = new Date(now);
+      from.setDate(now.getDate() - 1);
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
+    } else if (timeframe === "custom" && customFrom && customTo) {
+      url += `?from=${encodeURIComponent(customFrom)}&to=${encodeURIComponent(customTo)}`;
+    }
+    fetch(url)
       .then((res) => res.json())
       .then((data) => setAllData(data));
-  }, [backend]);
+  }, [backend, timeframe, customFrom, customTo]);
 
   const saveThresholds = () => {
     fetch(`${backend}/thresholds`, {
@@ -101,6 +122,40 @@ function App() {
       {/* Interactive graph for sensor values over time */}
       <div style={{ width: "100%", height: 350, marginTop: 40 }}>
         <h2>Sensor History</h2>
+        <div style={{ marginBottom: 10 }}>
+          <label>
+            Show:&nbsp;
+            <select
+              value={timeframe}
+              onChange={e => setTimeframe(e.target.value)}
+              style={{ fontSize: "1em" }}
+            >
+              <option value="day">Last Day</option>
+              <option value="week">Last Week</option>
+              <option value="month">Last Month</option>
+              <option value="all">All</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          {timeframe === "custom" && (
+            <span style={{ marginLeft: 10 }}>
+              From:{" "}
+              <input
+                type="datetime-local"
+                value={customFrom}
+                onChange={e => setCustomFrom(e.target.value)}
+                style={{ fontSize: "1em" }}
+              />
+              &nbsp;To:{" "}
+              <input
+                type="datetime-local"
+                value={customTo}
+                onChange={e => setCustomTo(e.target.value)}
+                style={{ fontSize: "1em" }}
+              />
+            </span>
+          )}
+        </div>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={allData.map(row => ({

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 # Generate dummy sensor data
 def generate_sensor_data():
     data = []
-    current_time = datetime(2025, 6, 27, 9, 31, 11, 839989)
+    current_time = datetime(2025, 4, 5, 9, 31, 11, 839989)
     sensor1, sensor2, sensor3 = 1000, 1000, 1000
     rising = True
     fall_time = current_time + timedelta(hours=48)
