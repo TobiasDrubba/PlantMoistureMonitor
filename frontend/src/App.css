@@ -278,3 +278,25 @@
 .plantsTable tr:last-child td {
   border-bottom: none;
 }
+
+.historyGraphContainer {
+  background: #f8f8f8;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  padding: 24px 18px 18px 18px;
+  margin: 40px auto 0 auto;
+  max-width: 900px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.historyGraphInner {
+  width: 100%;
+  max-width: 100%;
+  height: 350px;
+  background: transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}

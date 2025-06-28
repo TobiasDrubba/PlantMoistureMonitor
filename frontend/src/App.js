@@ -181,7 +181,7 @@ function App() {
       </div>
 
       {/* Interactive graph for sensor values over time */}
-      <div style={{ width: "100%", height: 350, marginTop: 40 }}>
+      <div className="historyGraphContainer">
         <h2>History</h2>
         <div style={{ marginBottom: 10 }}>
           <label>
@@ -217,12 +217,14 @@ function App() {
             </span>
           )}
         </div>
-        <SensorHistoryGraph
-          allData={allData}
-          timeframe={timeframe}
-          customFrom={customFrom}
-          customTo={customTo}
-        />
+        <div className="historyGraphInner">
+          <SensorHistoryGraph
+            allData={allData}
+            timeframe={timeframe}
+            customFrom={customFrom}
+            customTo={customTo}
+          />
+        </div>
       </div>
 
       {showSettings && (
