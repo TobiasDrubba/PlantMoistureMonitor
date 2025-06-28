@@ -21,8 +21,8 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry }) {
       <h2>Plant {sensorId}</h2>
       <div className="plant">{plantEmoji}</div>
       <div className="statusText">{statusText}</div>
-      <p>
-        Moisture: <strong>{moisture}</strong>
+      <p className="sensorValue">
+        Sensor: {moisture}
       </p>
     </div>
   );
