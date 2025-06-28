@@ -57,6 +57,15 @@ function App() {
     return `${day}.${month}.${year} ${hour}:${min}`;
   }
 
+  // Helper to format date as HH:mm
+  function formatTimeHM(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const hour = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return `${hour}:${min}`;
+  }
+
   // Fetch sensor data only once on mount
   useEffect(() => {
       fetch(`${backend}/latest`)
@@ -222,18 +231,62 @@ function App() {
               tickFormatter={
                 (timeframe === "day") ||
                 (timeframe === "custom" && isCustomRangeShort())
-                  ? formatDateTimeDDMMYYHM
+                  // Use a string with a newline, and supply a custom tick renderer to split it into two lines
+                  ? (iso) => `${formatDateDDMMYY(iso)}\n${formatTimeHM(iso)}`
                   : formatDateDDMMYY
               }
+              tick={({ x, y, payload, ...rest }) => {
+                // Custom tick renderer for two-line ticks when needed
+                const showTime =
+                  (timeframe === "day") ||
+                  (timeframe === "custom" && isCustomRangeShort());
+                if (!showTime) {
+                  // Default rendering
+                  return (
+                    <text
+                      x={x}
+                      y={y + 16}
+                      textAnchor="middle"
+                      fill="#666"
+                      fontSize={14}
+                    >
+                      {formatDateDDMMYY(payload.value)}
+                    </text>
+                  );
+                }
+                // Split into two lines: date and time
+                return (
+                  <g>
+                    <text
+                      x={x}
+                      y={y + 10}
+                      textAnchor="middle"
+                      fill="#666"
+                      fontSize={14}
+                    >
+                      {formatDateDDMMYY(payload.value)}
+                    </text>
+                    <text
+                      x={x}
+                      y={y + 24}
+                      textAnchor="middle"
+                      fill="#888"
+                      fontSize={14}
+                    >
+                      {formatTimeHM(payload.value)}
+                    </text>
+                  </g>
+                );
+              }}
             />
             <YAxis />
             <Tooltip
               labelFormatter={formatDateTimeDDMMYYHM}
             />
             <Legend />
-            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={true} />
-            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={true} />
-            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={true} />
+            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
+            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
+            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
