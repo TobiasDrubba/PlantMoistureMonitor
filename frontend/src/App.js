@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import PlantDisplay from "./PlantDisplay";
-// Add imports for recharts
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
-} from "recharts";
-
-// If you see "missing recharts", run: npm install recharts
+import SensorHistoryGraph from "./SensorHistoryGraph";
 
 function App() {
   const [readings, setReadings] = useState([]);
@@ -25,45 +20,6 @@ function App() {
   // Helper to get ISO string for midnight of a date
   function getISODateString(date) {
     return date.toISOString().slice(0, 19);
-  }
-
-  // Helper to round ISO string to minute precision
-  function toMinutePrecision(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    d.setSeconds(0, 0);
-    return d.toISOString().slice(0, 16); // 'YYYY-MM-DDTHH:mm'
-  }
-
-  // Helper to format date as DD.MM.YY
-  function formatDateDDMMYY(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = String(d.getFullYear()).slice(-2);
-    return `${day}.${month}.${year}`;
-  }
-
-  // Helper to format date as DD.MM.YY HH:mm
-  function formatDateTimeDDMMYYHM(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const year = String(d.getFullYear()).slice(-2);
-    const hour = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return `${day}.${month}.${year} ${hour}:${min}`;
-  }
-
-  // Helper to format date as HH:mm
-  function formatTimeHM(iso) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    const hour = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return `${hour}:${min}`;
   }
 
   // Fetch sensor data only once on mount
@@ -211,84 +167,12 @@ function App() {
             </span>
           )}
         </div>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={allData.map(row => {
-              const t = toMinutePrecision(row.time);
-              return {
-                time: t,
-                sensor1: Number(row.sensor1),
-                sensor2: Number(row.sensor2),
-                sensor3: Number(row.sensor3)
-              };
-            })}
-            margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis
-              dataKey="time"
-              minTickGap={40}
-              tickFormatter={
-                (timeframe === "day") ||
-                (timeframe === "custom" && isCustomRangeShort())
-                  // Use a string with a newline, and supply a custom tick renderer to split it into two lines
-                  ? (iso) => `${formatDateDDMMYY(iso)}\n${formatTimeHM(iso)}`
-                  : formatDateDDMMYY
-              }
-              tick={({ x, y, payload, ...rest }) => {
-                // Custom tick renderer for two-line ticks when needed
-                const showTime =
-                  (timeframe === "day") ||
-                  (timeframe === "custom" && isCustomRangeShort());
-                if (!showTime) {
-                  // Default rendering
-                  return (
-                    <text
-                      x={x}
-                      y={y + 16}
-                      textAnchor="middle"
-                      fill="#666"
-                      fontSize={14}
-                    >
-                      {formatDateDDMMYY(payload.value)}
-                    </text>
-                  );
-                }
-                // Split into two lines: date and time
-                return (
-                  <g>
-                    <text
-                      x={x}
-                      y={y + 10}
-                      textAnchor="middle"
-                      fill="#666"
-                      fontSize={14}
-                    >
-                      {formatDateDDMMYY(payload.value)}
-                    </text>
-                    <text
-                      x={x}
-                      y={y + 24}
-                      textAnchor="middle"
-                      fill="#888"
-                      fontSize={14}
-                    >
-                      {formatTimeHM(payload.value)}
-                    </text>
-                  </g>
-                );
-              }}
-            />
-            <YAxis />
-            <Tooltip
-              labelFormatter={formatDateTimeDDMMYYHM}
-            />
-            <Legend />
-            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
-            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
-            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
+        <SensorHistoryGraph
+          allData={allData}
+          timeframe={timeframe}
+          customFrom={customFrom}
+          customTo={customTo}
+        />
       </div>
 
       {showSettings && (
