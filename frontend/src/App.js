@@ -14,6 +14,7 @@ function App() {
   const [timeframe, setTimeframe] = useState("day");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
+  const [viewMode, setViewMode] = useState("box"); // "box" or "table"
 
   const backend = process.env.REACT_APP_BACKEND_URL;
 
@@ -113,20 +114,70 @@ function App() {
 
       <h1>🌿 Plant Monitor</h1>
 
+      {/* View mode iOS-style toggle */}
+      <div className="viewModeToggle">
+        <span className="viewModeLabel">Table View</span>
+        <label className="ios-switch">
+          <input
+            type="checkbox"
+            checked={viewMode === "table"}
+            onChange={e => setViewMode(e.target.checked ? "table" : "box")}
+            aria-label="Toggle table/box view"
+          />
+          <span className="ios-slider"></span>
+        </label>
+      </div>
+
       {loading ? (
         <p>Loading...</p>
       ) : (
-        <div className="plantsContainer">
-          {readings.map((reading) => (
-            <PlantDisplay
-              key={reading.sensor_id}
-              sensorId={reading.sensor_id}
-              moisture={reading.moisture}
-              tooWet={tooWet}
-              tooDry={tooDry}
-            />
-          ))}
-        </div>
+        viewMode === "box" ? (
+          <div className="plantsContainer">
+            {readings.map((reading) => (
+              <PlantDisplay
+                key={reading.sensor_id}
+                sensorId={reading.sensor_id}
+                moisture={reading.moisture}
+                tooWet={tooWet}
+                tooDry={tooDry}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="plantsTableWrapper">
+            <table className="plantsTable">
+              <thead>
+                <tr>
+                  <th>Plant</th>
+                  <th>Status</th>
+                  <th>Sensor Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {readings.map((reading) => {
+                  let statusText, plantEmoji;
+                  if (reading.moisture < tooWet) {
+                    plantEmoji = "🌊";
+                  } else if (reading.moisture > tooDry) {
+                    plantEmoji = "🏜️";
+                  } else {
+                    plantEmoji = "🌱";
+                  }
+                  return (
+                    <tr key={reading.sensor_id}>
+                      <td>Plant {reading.sensor_id}</td>
+                      <td>
+                        <div style={{ fontSize: "2em", lineHeight: "1" }}>{plantEmoji}</div>
+                        <div>{statusText}</div>
+                      </td>
+                      <td>{reading.moisture}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
       )}
 
       {/* Interactive graph for sensor values over time */}
