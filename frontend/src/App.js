@@ -111,7 +111,7 @@ function App() {
         ⚙️ Settings
       </button>
 
-      <h1>🌿 Soil Moisture Monitor</h1>
+      <h1>🌿 Plant Monitor</h1>
 
       {loading ? (
         <p>Loading...</p>

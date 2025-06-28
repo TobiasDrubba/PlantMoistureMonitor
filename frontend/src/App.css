@@ -48,26 +48,6 @@
   text-align: center;
 }
 
-.box {
-  background-color: white;
-  padding: 30px;
-  border-radius: 15px;
-  display: inline-block;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-  margin-bottom: 40px;
-}
-
-.plant {
-  font-size: 80px;
-  margin: 20px 0;
-}
-
-.statusText {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 15px;
-}
-
 .settings {
   background-color: #fff8f0;
   padding: 20px;

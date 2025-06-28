@@ -1,19 +1,19 @@
 import React from "react";
-import "./PlantDisplay.css"; // optional for per-plant styles
+import "./PlantDisplay.css";
 
 function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
-  let plantEmoji = "😐";
-  let statusText = "Moderate moisture";
+  let plantEmoji;
+  let statusText;
 
   if (moisture < tooWet) {
     plantEmoji = "🌊";
-    statusText = "Too wet! Drainage needed!";
+    statusText = "Too wet!";
   } else if (moisture > tooDry) {
     plantEmoji = "🏜️";
-    statusText = "Too dry! Water needed!";
+    statusText = "Too dry!";
   } else {
     plantEmoji = "🌱";
-    statusText = "Plant is happy!";
+    statusText = "Perfect!";
   }
 
   const formatTimestamp = (ts) => {
@@ -29,7 +29,7 @@ function PlantDisplay({ sensorId, moisture, tooWet, tooDry, timestamp }) {
 
   return (
     <div className="box">
-      <h2>Sensor {sensorId}</h2>
+      <h2>Plant {sensorId}</h2>
       <div className="plant">{plantEmoji}</div>
       <div className="statusText">{statusText}</div>
       <p>
