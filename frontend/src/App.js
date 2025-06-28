@@ -185,7 +185,7 @@ function App() {
             className="modalContent"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2>⚙️</h2>
+            <h2>Settings</h2>
             <label>
               Too Wet if &lt;&nbsp;
               <input
@@ -224,7 +224,7 @@ function App() {
             </div>
             {/* Timestamp display moved here */}
             <div style={{ marginTop: 16, fontSize: "0.95em", color: "#666" }}>
-              Last update:&nbsp;
+              Last sensor update:&nbsp;
               {timestamp
                 ? (() => {
                     const date = new Date(timestamp);

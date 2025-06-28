@@ -74,18 +74,19 @@
   position: fixed;
   top: 15px;
   right: 15px;
-  background-color: #4caf50;
+  background-color: transparent;
   border: none;
-  color: white;
+  color: #4caf50;
   padding: 10px 15px;
   font-size: 18px;
   border-radius: 8px;
   cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  box-shadow: none;
 }
 
 .settingsButton:hover {
-  background-color: #45a049;
+  background-color: transparent;
+  color: #388e3c;
 }
 
 .modalOverlay {
