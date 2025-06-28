@@ -148,7 +148,6 @@ function App() {
                       <td>Plant {reading.sensor_id}</td>
                       <td>
                         <div style={{ fontSize: "2em", lineHeight: "1" }}>{plantEmoji}</div>
-                        <div>{statusText ? statusText : "-"}</div>
                       </td>
                       <td>{reading.moisture}</td>
                     </tr>
