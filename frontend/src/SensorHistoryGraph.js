@@ -56,6 +56,17 @@ function SensorHistoryGraph({
     return (to - from) <= 24 * 60 * 60 * 1000;
   }
 
+  // Compute min/max for all sensors
+  const values = allData.flatMap(row => [
+    Number(row.sensor1),
+    Number(row.sensor2),
+    Number(row.sensor3)
+  ]);
+  const dataMin = values.length ? Math.min(...values) : 0;
+  const dataMax = values.length ? Math.max(...values) : 3000;
+  const yMin = Math.floor(dataMin / 100) * 100;
+  const yMax = Math.ceil(dataMax / 100) * 100;
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
@@ -121,18 +132,19 @@ function SensorHistoryGraph({
             );
           }}
         />
-        <YAxis />
+        <YAxis
+          domain={[yMin, yMax]}
+        />
         <Tooltip
           labelFormatter={formatDateTimeDDMMYYHM}
         />
         <Legend />
-        <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={true} />
-        <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={true} />
-        <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={true} />
+        <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
+        <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
+        <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
 }
 
 export default SensorHistoryGraph;
-
