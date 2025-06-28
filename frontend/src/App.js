@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import PlantDisplay from "./PlantDisplay";
+// Add imports for recharts
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
+} from "recharts";
+
+// If you see "missing recharts", run: npm install recharts
 
 function App() {
   const [readings, setReadings] = useState([]);
@@ -9,6 +15,8 @@ function App() {
   const [tooDry, setTooDry] = useState(1700);
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
+  const [allData, setAllData] = useState([]);
+
   const backend = process.env.REACT_APP_BACKEND_URL;
   
   // Fetch sensor data
@@ -35,6 +43,13 @@ function App() {
         setTooWet(data.too_wet);
         setTooDry(data.too_dry);
       });
+  }, [backend]);
+
+  // Fetch all data for the graph
+  useEffect(() => {
+    fetch(`${backend}/data`)
+      .then((res) => res.json())
+      .then((data) => setAllData(data));
   }, [backend]);
 
   const saveThresholds = () => {
@@ -83,6 +98,31 @@ function App() {
         </div>
       )}
 
+      {/* Interactive graph for sensor values over time */}
+      <div style={{ width: "100%", height: 350, marginTop: 40 }}>
+        <h2>Sensor History</h2>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={allData.map(row => ({
+              time: row.time,
+              sensor1: Number(row.sensor1),
+              sensor2: Number(row.sensor2),
+              sensor3: Number(row.sensor3)
+            }))}
+            margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="time" minTickGap={40} />
+            <YAxis />
+            <Tooltip />
+            <Legend />
+            <Line type="monotone" dataKey="sensor1" stroke="#8884d8" name="Sensor 1" dot={false} />
+            <Line type="monotone" dataKey="sensor2" stroke="#82ca9d" name="Sensor 2" dot={false} />
+            <Line type="monotone" dataKey="sensor3" stroke="#ff7300" name="Sensor 3" dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+
       {showSettings && (
         <div
           className="modalOverlay"
@@ -94,7 +134,7 @@ function App() {
             className="modalContent"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2>⚙️ Settings</h2>
+            <h2>⚙️</h2>
             <label>
               Too Wet if &lt;&nbsp;
               <input

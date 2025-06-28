@@ -49,7 +49,7 @@ class SensorReading(BaseModel):
 class SensorBatch(BaseModel):
     readings: List[SensorReading]
 
-# Store latest moisture values and thresholds
+# Store all data and latest moisture values and thresholds
 latest_data = {
     "readings": [],
     "timestamp": None
@@ -66,6 +66,25 @@ if not os.path.exists(CSV_FILE):
     with open(CSV_FILE, mode='w', newline='') as f:
         writer = csv.writer(f)
         writer.writerow(["time", "sensor1", "sensor2", "sensor3"])
+
+def load_all_data_from_csv(filepath):
+    data = []
+    if not os.path.exists(filepath):
+        return data
+    with open(filepath, newline='') as csvfile:
+        reader = csv.DictReader(csvfile)
+        for row in reader:
+            data.append(row)
+    return data
+
+# On startup: load all data and set latest_data to last entry
+if len(load_all_data_from_csv(CSV_FILE)) > 0:
+    last_row = load_all_data_from_csv(CSV_FILE)[-1]
+    latest_data["timestamp"] = last_row["time"]
+    latest_data["readings"] = [
+        {"sensor_id": i+1, "moisture": int(last_row[f"sensor{i+1}"])}
+        for i in range(len(last_row) - 1)
+    ]
 
 @app.post("/data_batch")
 async def receive_sensor_data(
@@ -96,6 +115,11 @@ async def receive_sensor_data(
 @app.get("/latest")
 def get_latest():
     return latest_data
+
+@app.get("/data")
+def get_all_data():
+    all_data = load_all_data_from_csv(CSV_FILE)
+    return all_data
 
 @app.get("/thresholds")
 def get_thresholds():
