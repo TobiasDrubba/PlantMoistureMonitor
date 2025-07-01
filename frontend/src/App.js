@@ -241,38 +241,34 @@ function App() {
             <h2>Settings</h2>
             <label>
               Too Wet if&nbsp;
-              {showRawData ? "<" : ">"}
+              {"<"}
               &nbsp;
               <input
                 type="number"
-                value={showRawData ? tooWet : convertRawValue(tooWet)}
-                onChange={(e) =>
-                  setTooWet(
-                    showRawData
-                      ? Number(e.target.value)
-                      : percentToRaw(Number(e.target.value))
-                  )
-                }
+                value={tooWet}
+                onChange={(e) => setTooWet(Number(e.target.value))}
                 className="input"
               />
+              &nbsp;
+              <span style={{ color: "#888", fontSize: "0.95em" }}>
+                ({convertRawValue(tooWet)}%)
+              </span>
             </label>
             <br />
             <label>
               Too Dry if&nbsp;
-              {showRawData ? ">" : "<"}
+              {">"}
               &nbsp;
               <input
                 type="number"
-                value={showRawData ? tooDry : convertRawValue(tooDry)}
-                onChange={(e) =>
-                  setTooDry(
-                    showRawData
-                      ? Number(e.target.value)
-                      : percentToRaw(Number(e.target.value))
-                  )
-                }
+                value={tooDry}
+                onChange={(e) => setTooDry(Number(e.target.value))}
                 className="input"
               />
+              &nbsp;
+              <span style={{ color: "#888", fontSize: "0.95em" }}>
+                ({convertRawValue(tooDry)}%)
+              </span>
             </label>
 
             <div className="modalButtons">
