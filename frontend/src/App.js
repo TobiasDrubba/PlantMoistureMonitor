@@ -109,62 +109,13 @@ function App() {
       {loading ? (
         <p>Loading...</p>
       ) : (
-        viewMode === "box" ? (
-          <div className="plantsContainer">
-            {Array.isArray(latest.data) && latest.data.map((moisture, idx) => (
-              <PlantDisplay
-                key={idx + 1}
-                sensorId={idx + 1}
-                moisture={moisture}
-                tooWet={tooWet}
-                tooDry={tooDry}
-                raw={showRawData}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="plantsTableWrapper">
-            <table className="plantsTable">
-              <thead>
-                <tr>
-                  <th>Plant</th>
-                  <th>Status</th>
-                  <th>Sensor Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Array.isArray(latest.data) && latest.data.map((moisture, idx) => {
-                  if (moisture === undefined || moisture === null) return null;
-                  const sensorId = idx + 1;
-                  // Invert < and > if showRawData is false
-                  const isTooWet = showRawData
-                    ? moisture < tooWet
-                    : moisture > tooWet;
-                  const isTooDry = showRawData
-                    ? moisture > tooDry
-                    : moisture < tooDry;
-                  let plantEmoji;
-                  if (isTooWet) {
-                    plantEmoji = "🌊";
-                  } else if (isTooDry) {
-                    plantEmoji = "🏜️";
-                  } else {
-                    plantEmoji = "🌱";
-                  }
-                  return (
-                    <tr key={sensorId}>
-                      <td>Plant {sensorId}</td>
-                      <td>
-                        <div style={{ fontSize: "2em", lineHeight: "1" }}>{plantEmoji}</div>
-                      </td>
-                      <td>{moisture}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
+        <PlantDisplay
+          viewMode={viewMode}
+          data={Array.isArray(latest.data) ? latest.data : []}
+          tooWet={tooWet}
+          tooDry={tooDry}
+          raw={showRawData}
+        />
       )}
       {/* View mode iOS-style toggle */}
       <div className="viewModeToggle">
