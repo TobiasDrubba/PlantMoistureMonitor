@@ -86,7 +86,6 @@ function App() {
     })
       .then((res) => {
         if (res.ok) {
-          alert("Thresholds saved!");
           setShowSettings(false);
         } else {
           alert("Failed to save thresholds");
@@ -112,31 +111,16 @@ function App() {
       ) : (
         viewMode === "box" ? (
           <div className="plantsContainer">
+            {Array.isArray(latest.data) && latest.data.map((moisture, idx) => (
               <PlantDisplay
-                key={1}
-                sensorId={1}
-                moisture={latest.data?.[0]}
+                key={idx + 1}
+                sensorId={idx + 1}
+                moisture={moisture}
                 tooWet={tooWet}
                 tooDry={tooDry}
                 raw={showRawData}
               />
-            <PlantDisplay
-                key={2}
-                sensorId={2}
-                moisture={latest.data?.[1]}
-                tooWet={tooWet}
-                tooDry={tooDry}
-                raw={showRawData}
-              />
-            <PlantDisplay
-                key={3}
-                sensorId={3}
-                moisture={latest.data?.[2]}
-                tooWet={tooWet}
-                tooDry={tooDry}
-                raw={showRawData}
-              />
-
+            ))}
           </div>
         ) : (
           <div className="plantsTableWrapper">
@@ -149,9 +133,9 @@ function App() {
                 </tr>
               </thead>
               <tbody>
-                {[1, 2, 3].map((sensorId) => {
-                  const moisture = latest.data?.[sensorId - 1];
+                {Array.isArray(latest.data) && latest.data.map((moisture, idx) => {
                   if (moisture === undefined || moisture === null) return null;
+                  const sensorId = idx + 1;
                   // Invert < and > if showRawData is false
                   const isTooWet = showRawData
                     ? moisture < tooWet
