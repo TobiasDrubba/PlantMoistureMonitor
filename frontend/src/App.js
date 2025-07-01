@@ -25,19 +25,32 @@ function App() {
     return d.toISOString().slice(0, 19);
   }
 
+  // Conversion: raw sensor value to percent (1200->75%, 1800->55%)
+  function convertRawValue(value) {
+    if (value == null) return null;
+    const v = Math.max(Math.min(Number(value), 1800), 1200);
+    return Math.round(75 - ((v - 1200) / (1800 - 1200)) * 20);
+  }
+
+  // Conversion: percent to raw sensor value (inverse of above)
+  function percentToRaw(percent) {
+    // 75% -> 1200, 55% -> 1800
+    return Math.round(1200 + ((75 - percent) / 20) * (1800 - 1200));
+  }
+
   // Fetch sensor data only once on mount and when showRawData changes
   useEffect(() => {
-      fetch(`${backend}/latest?raw=${showRawData}`)
+      fetch(`${backend}/latest`)
         .then((res) => res.json())
         .then((data) => {
           setLatest(data);
           setLoading(false);
         });
-  }, [backend, showRawData]);
+  }, [backend]);
 
   // Fetch thresholds and update showRawData together
   const handleRawDataToggle = (checked) => {
-    fetch(`${backend}/thresholds?raw=${checked}`)
+    fetch(`${backend}/thresholds`)
       .then((res) => res.json())
       .then((data) => {
         setTooWet(data.too_wet);
@@ -46,29 +59,28 @@ function App() {
       });
   };
 
-  // Fetch all data for the graph with timeframe and showRawData
+  // Fetch all data for the graph with timeframe
   useEffect(() => {
-    let url = `${backend}/data?raw=${showRawData}`;
+    let url = `${backend}/data`;
     let from;
     const now = new Date();
     if (timeframe === "month") {
       from = new Date(now);
       from.setMonth(now.getMonth() - 1);
-      url += `&from=${encodeURIComponent(getISODateString(from))}`;
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
     } else if (timeframe === "week") {
       from = new Date(now);
       from.setDate(now.getDate() - 7);
-      url += `&from=${encodeURIComponent(getISODateString(from))}`;
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
     } else if (timeframe === "day") {
       from = new Date(now);
       from.setDate(now.getDate() - 1);
-      url += `&from=${encodeURIComponent(getISODateString(from))}`;
+      url += `?from=${encodeURIComponent(getISODateString(from))}`;
     } else if (timeframe === "custom") {
       if (customFrom && customTo) {
-        // Convert date input to ISO string for full day range
         const fromIso = `${customFrom}T00:00:00`;
         const toIso = `${customTo}T23:59:59`;
-        url += `&from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
+        url += `?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`;
       } else {
         setAllData([]); // Clear data if custom range is incomplete
         return;
@@ -77,10 +89,10 @@ function App() {
     fetch(url)
       .then((res) => res.json())
       .then((data) => setAllData(data));
-  }, [backend, timeframe, customFrom, customTo, showRawData]);
+  }, [backend, timeframe, customFrom, customTo]);
 
   const saveThresholds = () => {
-    fetch(`${backend}/thresholds?raw=${showRawData}`, {
+    fetch(`${backend}/thresholds`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ too_wet: tooWet, too_dry: tooDry }),
@@ -94,6 +106,28 @@ function App() {
       })
       .catch(() => alert("Error saving thresholds"));
   };
+
+  // Prepare data for display: convert if not raw
+  const displayLatest = showRawData
+    ? latest
+    : {
+        ...latest,
+        data: Array.isArray(latest.data)
+          ? latest.data.map(convertRawValue)
+          : [],
+      };
+
+  const displayTooWet = showRawData ? tooWet : convertRawValue(tooWet);
+  const displayTooDry = showRawData ? tooDry : convertRawValue(tooDry);
+
+  const displayAllData = showRawData
+    ? allData
+    : allData.map((entry) => ({
+        ...entry,
+        data: Array.isArray(entry.data)
+          ? entry.data.map(convertRawValue)
+          : [],
+      }));
 
   return (
     <div className="container">
@@ -112,9 +146,9 @@ function App() {
       ) : (
         <PlantDisplay
           viewMode={viewMode}
-          data={Array.isArray(latest.data) ? latest.data : []}
-          tooWet={tooWet}
-          tooDry={tooDry}
+          data={Array.isArray(displayLatest.data) ? displayLatest.data : []}
+          tooWet={displayTooWet}
+          tooDry={displayTooDry}
           raw={showRawData}
         />
       )}
@@ -184,7 +218,7 @@ function App() {
         </div>
         <div className="historyGraphInner">
           <SensorHistoryGraph
-            allData={allData}
+            allData={displayAllData}
             timeframe={timeframe}
             customFrom={customFrom}
             customTo={customTo}
@@ -211,8 +245,14 @@ function App() {
               &nbsp;
               <input
                 type="number"
-                value={tooWet}
-                onChange={(e) => setTooWet(Number(e.target.value))}
+                value={showRawData ? tooWet : convertRawValue(tooWet)}
+                onChange={(e) =>
+                  setTooWet(
+                    showRawData
+                      ? Number(e.target.value)
+                      : percentToRaw(Number(e.target.value))
+                  )
+                }
                 className="input"
               />
             </label>
@@ -223,8 +263,14 @@ function App() {
               &nbsp;
               <input
                 type="number"
-                value={tooDry}
-                onChange={(e) => setTooDry(Number(e.target.value))}
+                value={showRawData ? tooDry : convertRawValue(tooDry)}
+                onChange={(e) =>
+                  setTooDry(
+                    showRawData
+                      ? Number(e.target.value)
+                      : percentToRaw(Number(e.target.value))
+                  )
+                }
                 className="input"
               />
             </label>

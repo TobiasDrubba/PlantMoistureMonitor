@@ -49,8 +49,6 @@ class SensorReading(BaseModel):
 class SensorBatch(BaseModel):
     readings: List[SensorReading]
 
-# --- New schemas for latest data and all data ---
-
 class DataSchema(BaseModel):
     time: Optional[str]
     data: List[int] = Field(..., description="Sensor readings in order")
@@ -66,11 +64,6 @@ raw_thresholds = {
     "too_dry": 2000
 }
 
-thresholds = {
-    "too_wet": 75,
-    "too_dry": 55
-}
-
 CSV_FILE = "data/sensor_data.csv"
 # Ensure CSV file has headers
 if not os.path.exists(CSV_FILE):
@@ -78,20 +71,7 @@ if not os.path.exists(CSV_FILE):
         writer = csv.writer(f)
         writer.writerow(["time", "sensor1", "sensor2", "sensor3"])
 
-def convert_raw_data(raw_data):
-    """
-    Convert raw sensor data to moisture percentage.
-    1200 -> 75%, 1800 -> 55% (linear scale)
-    """
-    def map_moisture(value):
-        value = max(min(int(value), 1800), 1200)
-        return round(75 - ((value - 1200) / (1800 - 1200)) * 20)
-
-    raw_data["data"] = [map_moisture(v) if v is not None else None for v in raw_data["data"]]
-    return raw_data
-
-
-def load_all_data_from_csv(filepath, from_time=None, to_time=None, raw=False):
+def load_all_data_from_csv(filepath, from_time=None, to_time=None):
     data = []
     if not os.path.exists(filepath):
         return data
@@ -112,15 +92,11 @@ def load_all_data_from_csv(filepath, from_time=None, to_time=None, raw=False):
                     continue
                 if to_time and row_time > to_time:
                     continue
-            # Always convert to new schema: {"time": ..., "data": [...]}
             entry = {
                 "time": row["time"],
                 "data": [int(row.get(f"sensor{i}", 0)) for i in range(1, 4)]
             }
-            if raw:
-                data.append(entry)
-            else:
-                data.append(convert_raw_data(entry))
+            data.append(entry)
     return data
 
 @app.post("/data_batch")
@@ -148,23 +124,20 @@ async def receive_sensor_data(
     return {"status": "received", "count": len(batch.readings)}
 
 @app.get("/latest", response_model=DataSchema)
-def get_latest(raw: bool = Query(False)):
+def get_latest():
     if not latest_data["time"]:
         # On startup: load all data and set latest_data to last entry
-        tmp = load_all_data_from_csv(CSV_FILE, raw=True)
+        tmp = load_all_data_from_csv(CSV_FILE)
         if len(tmp) > 0:
             last_row = tmp[-1]
             latest_data["time"] = last_row["time"]
             latest_data["data"] = last_row["data"]
-    if raw:
-        return latest_data
-    return convert_raw_data(latest_data.copy())
+    return latest_data
 
 @app.get("/data", response_model=List[DataSchema])
 def get_all_data(
     from_: str = Query(None, alias="from"),
-    to: str = Query(None, alias="to"),
-    raw: bool = Query(False)
+    to: str = Query(None, alias="to")
 ):
     from_time = None
     to_time = None
@@ -186,24 +159,18 @@ def get_all_data(
                 to_time = to_time.astimezone(timezone.utc)
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid 'to' datetime format")
-    all_data = load_all_data_from_csv(CSV_FILE, from_time, to_time, raw=raw)
+    all_data = load_all_data_from_csv(CSV_FILE, from_time, to_time)
     return all_data
 
 @app.get("/thresholds")
-def get_thresholds(raw: bool = Query(False)):
-    if raw:
-        return raw_thresholds
-    return thresholds
+def get_thresholds():
+    return raw_thresholds
 
 @app.post("/thresholds")
-def update_thresholds(new: Thresholds, raw: bool = Query(False)):
-    if raw:
-        raw_thresholds["too_wet"] = new.too_wet
-        raw_thresholds["too_dry"] = new.too_dry
-        return {"status": "updated", "thresholds": raw_thresholds}
-    thresholds["too_wet"] = new.too_wet
-    thresholds["too_dry"] = new.too_dry
-    return {"status": "updated", "thresholds": thresholds}
+def update_thresholds(new: Thresholds):
+    raw_thresholds["too_wet"] = new.too_wet
+    raw_thresholds["too_dry"] = new.too_dry
+    return {"status": "updated", "thresholds": raw_thresholds}
 
 if __name__ == '__main__':
     import uvicorn
