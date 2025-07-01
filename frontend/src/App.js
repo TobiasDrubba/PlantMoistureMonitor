@@ -25,17 +25,17 @@ function App() {
     return d.toISOString().slice(0, 19);
   }
 
-  // Conversion: raw sensor value to percent (1200->75%, 1800->55%)
+  // Conversion: raw sensor value to percent (1100->75%, 1700->55%)
   function convertRawValue(value) {
     if (value == null) return null;
-    const v = Math.max(Math.min(Number(value), 1800), 1200);
-    return Math.round(75 - ((v - 1200) / (1800 - 1200)) * 20);
+    const v = Math.max(Math.min(Number(value), percentToRaw(0)), percentToRaw(100));
+    return Math.round(75 - ((v - 1100) / (1700 - 1100)) * 20);
   }
 
   // Conversion: percent to raw sensor value (inverse of above)
   function percentToRaw(percent) {
-    // 75% -> 1200, 55% -> 1800
-    return Math.round(1200 + ((75 - percent) / 20) * (1800 - 1200));
+    // 75% -> 1100, 55% -> 1700
+    return Math.round(1100 + ((75 - percent) / 20) * (1700 - 1100));
   }
 
   // Fetch sensor data only once on mount and when showRawData changes
@@ -129,11 +129,37 @@ function App() {
           : [],
       }));
 
+  // Clamp helpers for thresholds
+  const minTooWet = percentToRaw(100);
+  const maxTooDry = percentToRaw(0);
+
+  // Handlers to enforce constraints
+  const handleTooWetChange = (value) => {
+    let v = Math.max(minTooWet, Math.min(value, tooDry - 1));
+    setTooWet(v);
+  };
+
+  const handleTooDryChange = (value) => {
+    let v = Math.min(maxTooDry, Math.max(value, tooWet + 1));
+    setTooDry(v);
+  };
+
+  // Fetch and show thresholds when opening settings
+  const openSettings = () => {
+    fetch(`${backend}/thresholds`)
+      .then((res) => res.json())
+      .then((data) => {
+        setTooWet(data.too_wet);
+        setTooDry(data.too_dry);
+        setShowSettings(true);
+      });
+  };
+
   return (
     <div className="container">
       <button
         className="settingsButton"
-        onClick={() => setShowSettings(true)}
+        onClick={openSettings}
         aria-label="Open settings"
       >
         ⚙️
@@ -239,6 +265,12 @@ function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2>Settings</h2>
+            <div style={{ marginBottom: 12, color: "#666", fontSize: "0.97em" }}>
+              <b>Current thresholds:</b>
+              <br />
+              Too Wet: {tooWet} ({convertRawValue(tooWet)}%)<br />
+              Too Dry: {tooDry} ({convertRawValue(tooDry)}%)
+            </div>
             <label>
               Too Wet if&nbsp;
               {"<"}
@@ -246,7 +278,10 @@ function App() {
               <input
                 type="number"
                 value={tooWet}
-                onChange={(e) => setTooWet(Number(e.target.value))}
+                min={minTooWet}
+                max={tooDry - 1}
+                step={50}
+                onChange={(e) => handleTooWetChange(Number(e.target.value))}
                 className="input"
               />
               &nbsp;
@@ -262,7 +297,10 @@ function App() {
               <input
                 type="number"
                 value={tooDry}
-                onChange={(e) => setTooDry(Number(e.target.value))}
+                min={tooWet + 1}
+                max={maxTooDry}
+                step={50}
+                onChange={(e) => handleTooDryChange(Number(e.target.value))}
                 className="input"
               />
               &nbsp;
