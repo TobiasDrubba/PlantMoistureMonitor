@@ -1,14 +1,17 @@
 import React from "react";
 import "./PlantDisplay.css";
 
-function PlantDisplay({ sensorId, moisture, tooWet, tooDry }) {
+function PlantDisplay({ sensorId, moisture, tooWet, tooDry, raw }) {
   let plantEmoji;
   let statusText;
 
-  if (moisture < tooWet) {
+  let isWet = raw ? moisture < tooWet : moisture > tooWet;
+  let isDry = raw ? moisture > tooDry : moisture < tooDry;
+
+  if (isWet) {
     plantEmoji = "🌊";
     statusText = "Too wet!";
-  } else if (moisture > tooDry) {
+  } else if (isDry) {
     plantEmoji = "🏜️";
     statusText = "Too dry!";
   } else {

@@ -57,7 +57,8 @@ function SensorHistoryGraph({
   allData,
   timeframe,
   customFrom,
-  customTo
+  customTo,
+  raw
 }) {
   // Defensive: ensure allData is always an array
   const safeAllData = Array.isArray(allData) ? allData : [];
@@ -78,8 +79,16 @@ function SensorHistoryGraph({
   ]);
   const dataMin = values.length ? Math.min(...values) : 0;
   const dataMax = values.length ? Math.max(...values) : 3000;
-  const yMin = Math.floor(dataMin / 100) * 100;
-  const yMax = Math.ceil(dataMax / 100) * 100;
+  let yMin;
+  let yMax;
+  if (raw) {
+    yMin = Math.floor(dataMin / 100) * 100;
+    yMax = Math.ceil(dataMax / 100) * 100;
+  } else {
+    yMin = Math.floor(dataMin / 10) * 10;
+    yMax = Math.ceil(dataMax / 10) * 10;
+  }
+
 
   // Prevent rendering chart if no data
   if (!safeAllData.length) {
