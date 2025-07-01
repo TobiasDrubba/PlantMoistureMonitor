@@ -280,7 +280,7 @@ function App() {
                 value={tooWet}
                 min={minTooWet}
                 max={tooDry - 1}
-                step={50}
+                step={1}
                 onChange={(e) => handleTooWetChange(Number(e.target.value))}
                 className="input"
               />
@@ -299,7 +299,7 @@ function App() {
                 value={tooDry}
                 min={tooWet + 1}
                 max={maxTooDry}
-                step={50}
+                step={1}
                 onChange={(e) => handleTooDryChange(Number(e.target.value))}
                 className="input"
               />
