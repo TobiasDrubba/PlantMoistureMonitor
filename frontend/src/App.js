@@ -35,15 +35,16 @@ function App() {
         });
   }, [backend, showRawData]);
 
-  // Fetch thresholds on load and when showRawData changes
-  useEffect(() => {
-    fetch(`${backend}/thresholds?raw=${showRawData}`)
+  // Fetch thresholds and update showRawData together
+  const handleRawDataToggle = (checked) => {
+    fetch(`${backend}/thresholds?raw=${checked}`)
       .then((res) => res.json())
       .then((data) => {
         setTooWet(data.too_wet);
         setTooDry(data.too_dry);
+        setShowRawData(checked);
       });
-  }, [backend, showRawData]);
+  };
 
   // Fetch all data for the graph with timeframe and showRawData
   useEffect(() => {
@@ -137,7 +138,7 @@ function App() {
           <input
             type="checkbox"
             checked={showRawData}
-            onChange={e => setShowRawData(e.target.checked)}
+            onChange={e => handleRawDataToggle(e.target.checked)}
             aria-label="Toggle raw/converted data"
           />
           <span className="ios-slider"></span>
