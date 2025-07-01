@@ -72,11 +72,9 @@ function SensorHistoryGraph({
   }
 
   // Compute min/max for all sensors
-  const values = safeAllData.flatMap(row => [
-    Number(row.sensor1),
-    Number(row.sensor2),
-    Number(row.sensor3)
-  ]);
+  const values = safeAllData.flatMap(row =>
+    Array.isArray(row.data) ? row.data.map(Number) : []
+  );
   const dataMin = values.length ? Math.min(...values) : 0;
   const dataMax = values.length ? Math.max(...values) : 3000;
   let yMin;
@@ -103,14 +101,13 @@ function SensorHistoryGraph({
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
         data={safeAllData.map(row => {
-          // Use local time string for chart X axis
           const t = toMinutePrecisionLocal(row.time);
+          // Adapt to new schema: row.data is [sensor1, sensor2, sensor3]
           return {
             time: t,
-            sensor1: Number(row.sensor1),
-            sensor2: Number(row.sensor2),
-            sensor3: Number(row.sensor3),
-            // Keep original UTC time for tooltip formatting
+            sensor1: row.data?.[0] != null ? Number(row.data[0]) : null,
+            sensor2: row.data?.[1] != null ? Number(row.data[1]) : null,
+            sensor3: row.data?.[2] != null ? Number(row.data[2]) : null,
             _utc: row.time
           };
         })}

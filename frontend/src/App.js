@@ -4,7 +4,7 @@ import PlantDisplay from "./PlantDisplay";
 import SensorHistoryGraph from "./SensorHistoryGraph";
 
 function App() {
-  const [latest, setLatest] = useState([]);
+  const [latest, setLatest] = useState({ time: null, data: [null, null, null] });
   const [tooWet, setTooWet] = useState(300);
   const [tooDry, setTooDry] = useState(1700);
   const [loading, setLoading] = useState(true);
@@ -115,7 +115,7 @@ function App() {
               <PlantDisplay
                 key={1}
                 sensorId={1}
-                moisture={latest.sensor1}
+                moisture={latest.data?.[0]}
                 tooWet={tooWet}
                 tooDry={tooDry}
                 raw={showRawData}
@@ -123,7 +123,7 @@ function App() {
             <PlantDisplay
                 key={2}
                 sensorId={2}
-                moisture={latest.sensor2}
+                moisture={latest.data?.[1]}
                 tooWet={tooWet}
                 tooDry={tooDry}
                 raw={showRawData}
@@ -131,7 +131,7 @@ function App() {
             <PlantDisplay
                 key={3}
                 sensorId={3}
-                moisture={latest.sensor3}
+                moisture={latest.data?.[2]}
                 tooWet={tooWet}
                 tooDry={tooDry}
                 raw={showRawData}
@@ -150,7 +150,7 @@ function App() {
               </thead>
               <tbody>
                 {[1, 2, 3].map((sensorId) => {
-                  const moisture = latest[`sensor${sensorId}`];
+                  const moisture = latest.data?.[sensorId - 1];
                   if (moisture === undefined || moisture === null) return null;
                   // Invert < and > if showRawData is false
                   const isTooWet = showRawData
@@ -314,7 +314,6 @@ function App() {
               Last sensor update:&nbsp;
               {latest.time
                 ? (() => {
-                    // Parse as UTC, display in local time
                     const date = new Date(latest.time);
                     const pad = (n) => n.toString().padStart(2, "0");
                     const yy = date.getFullYear().toString().slice(2);
