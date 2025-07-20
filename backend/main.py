@@ -117,7 +117,7 @@ async def receive_sensor_data(
 
     # Check for too dry sensors and send mail if needed
     too_dry_threshold = raw_thresholds["too_dry"]
-    if any(m < too_dry_threshold for m in moisture_values):
+    if any(m > too_dry_threshold for m in moisture_values):
         readings_str = ", ".join(
             [f"Sensor {r.sensor_id}: {r.moisture}" for r in sorted_readings]
         )
