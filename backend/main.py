@@ -8,6 +8,9 @@ from pydantic import BaseModel, Field
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 
+# Add import for send_mail
+from mail import send_mail
+
 # Load environment variables
 load_dotenv()
 
@@ -111,6 +114,19 @@ async def receive_sensor_data(
     sorted_readings = sorted(batch.readings, key=lambda r: r.sensor_id)
     moisture_values = [r.moisture for r in sorted_readings]
     latest_data["data"] = moisture_values
+
+    # Check for too dry sensors and send mail if needed
+    too_dry_threshold = raw_thresholds["too_dry"]
+    if any(m < too_dry_threshold for m in moisture_values):
+        readings_str = ", ".join(
+            [f"Sensor {r.sensor_id}: {r.moisture}" for r in sorted_readings]
+        )
+        body = (
+            f"The following sensor readings were received:\n"
+            f"{readings_str}\n\n"
+            "One or more of your plants are too dry. Please water your plants soon! 🌱"
+        )
+        send_mail("Plants too dry!", body)
 
     # Save to CSV
     with open(CSV_FILE, mode='a', newline='') as f:
