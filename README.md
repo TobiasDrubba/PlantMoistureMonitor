@@ -112,4 +112,4 @@ curl -X POST http://localhost:3000/api/data_batch \
 
 ## License
 
-Licensed under [CC BY-NC-SA 4.0](LICENSE).
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Free for personal, hobby, research and other non-commercial use.
